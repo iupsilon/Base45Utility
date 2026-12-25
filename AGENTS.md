@@ -75,8 +75,6 @@ rejection. The `"Hello world"` → `"%69 VD82EK4F.KEA2"` vector is the canonical
 ## CI / release
 
 `.github/workflows/dotnet.yml` restores, builds, and tests (Release, net8/9/10/11) on pushes and PRs
-to `master`. Pushing a `v*` tag additionally runs the `publish` job, which packs and pushes the
-package to both GitHub Packages and NuGet.org (`--skip-duplicate`). The package version comes from
-`PackageVersion` in the csproj, not from the tag, so bump the csproj before tagging. The publish
-job packs with `-p:GeneratePackageOnBuild=false` to avoid NU5026 on the multi-targeted project;
-keep that flag.
+to `master`. Publishing is manual. The package version comes from `PackageVersion` in the csproj,
+not from the tag, so bump the csproj before tagging. When packing manually, use
+`-p:GeneratePackageOnBuild=false` to avoid NU5026 on the multi-targeted project.
