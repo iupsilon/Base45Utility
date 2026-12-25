@@ -23,7 +23,7 @@ dotnet test src/Base45.sln
 dotnet test src/Base45Test/Base45Test.csproj -f net8.0
 
 # Run a single test by name
-dotnet test src/Base45Test/Base45Test.csproj --filter "FullyQualifiedName~SimpleEncodeBytesTest"
+dotnet test src/Base45Test/Base45Test.csproj -f net8.0 --filter "FullyQualifiedName~SimpleEncodeBytesTest"
 
 # Produce the NuGet package (also generated automatically on build of the library project)
 dotnet pack src/Base45Utility/Base45Utility.csproj -c Release
@@ -41,9 +41,9 @@ Key design points worth knowing before changing the encoding/decoding logic:
   3-char chunks → 2 bytes, a trailing 2-char chunk → 1 byte. These chunk-size invariants are the
   core of the algorithm; the `% BaseSize` / `/ BaseSize` arithmetic depends on them.
 - **Decode validation:** `FromBase45` is a static 256-entry reverse-lookup table (built once in the
-  static constructor, thread-safe) where non-alphabet chars map to `-1`. `Decode` throws
-  `InvalidOperationException` on any non-alphabet character or when a 3-char chunk decodes to a value
-  `> 0xFFFF` (which cannot represent two bytes).
+  static constructor) where non-alphabet chars map to `-1`. `Decode` throws
+  `InvalidOperationException` on any non-alphabet character or when a group decodes outside the
+  valid byte/two-byte range.
 - **Two code paths per target:** the `Span` overloads (`Encode(ReadOnlySpan<byte>)`,
   `Decode(ReadOnlySpan<char>, Span<byte>)`) and the span-based internals exist only under
   `#if NET8_0_OR_GREATER`; `netstandard2.0` compiles a separate array/string path. A logic change
@@ -64,8 +64,8 @@ rejection. The `"Hello world"` → `"%69 VD82EK4F.KEA2"` vector is the canonical
 
 ## Packaging / project config
 
-- The library multi-targets `netstandard2.0;net8.0;net9.0;net10.0`; the test project targets
-  `net8.0;net9.0;net10.0`. Keep these in sync when bumping framework support.
+- The library multi-targets `netstandard2.0;net8.0;net9.0;net10.0;net11.0`; the test project
+  targets `net8.0;net9.0;net10.0;net11.0`. Keep these in sync when bumping framework support.
 - The assembly is strong-named (`SignAssembly` + `AssemblyOriginatorKeyFile=SigningKey.snk`).
   `SigningKey.snk` is required to build the library and is committed to the repo.
 - Package metadata (version, authors, tags) lives in `Base45Utility.csproj`. Bump
@@ -73,10 +73,8 @@ rejection. The `"Hello world"` → `"%69 VD82EK4F.KEA2"` vector is the canonical
 
 ## CI / release
 
-`.github/workflows/dotnet.yml` builds and tests (Release, net8/9/10) on pushes and PRs to `master`.
+`.github/workflows/dotnet.yml` restores, builds, and tests (Release, net8/9/10/11) on pushes and PRs
 Pushing a `v*` tag additionally runs the `publish` job, which packs and pushes the package to both
 GitHub Packages and NuGet.org (`--skip-duplicate`). The package version comes from `PackageVersion`
 in the csproj, not from the tag, so bump the csproj before tagging. The publish job packs with
 `-p:GeneratePackageOnBuild=false` to avoid NU5026 on the multi-targeted project; keep that flag.
-</content>
-</invoke>

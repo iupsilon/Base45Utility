@@ -12,27 +12,26 @@ A small, dependency-free Base45 encoding and decoding utility for .NET, implemen
 - String helpers that treat text as UTF-8.
 - Strict decoding: rejects illegal characters, invalid lengths, and out-of-range groups.
 - Allocation-friendly `Span` overloads on modern targets.
-- Multi-targets `netstandard2.0`, `net8.0`, `net9.0`, and `net10.0`.
+- Multi-targets `netstandard2.0`, `net8.0`, `net9.0`, `net10.0`, and `net11.0`.
 
 ## Installation
 
-The package is published to **GitHub Packages**. Add the source once (replacing
-`USERNAME` and `TOKEN` with a GitHub username and a personal access token that has the
-`read:packages` scope):
+The package is published to **NuGet.org** and **GitHub Packages**. Install it with:
+
+```bash
+dotnet add package Base45Utility
+```
+
+If you prefer GitHub Packages, add the source once (replacing `USERNAME` and `TOKEN` with a
+GitHub username and a personal access token that has the `read:packages` scope):
 
 ```bash
 dotnet nuget add source "https://nuget.pkg.github.com/iupsilon/index.json" \
   --name github-iupsilon --username USERNAME --password TOKEN --store-password-in-clear-text
 ```
 
-Then reference it from your project:
-
-```bash
-dotnet add package Base45Utility
-```
-
 ```xml
-<PackageReference Include="Base45Utility" Version="1.6.0" />
+<PackageReference Include="Base45Utility" Version="1.7.0" />
 ```
 
 ## Usage
